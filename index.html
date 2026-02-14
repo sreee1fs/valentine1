@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Валентинка для Филюши</title>
+<style>
+body {
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  font-family:'Comic Sans MS', cursive, sans-serif;
+  background: linear-gradient(135deg,#ffe6f8,#ffcce5);
+}
+
+/* открытка */
+.card {
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:450px;
+  background:#fff0f8;
+  border-radius:25px;
+  box-shadow:0 15px 40px rgba(255,0,100,0.25);
+  padding:30px;
+  text-align:center;
+  border:3px solid pink;
+  animation:float 2s ease-in-out infinite alternate;
+  z-index:20; 
+}
+@keyframes float {0%{transform:translate(-50%,-50%);}100%{transform:translate(-50%,-55%);}}
+h1 {font-size:36px;color:#ff4d94;margin:0;}
+h3 {font-size:20px;color:#ff80bf;margin:0 0 20px;}
+p {font-size:16px;color:#ff1a75;margin:0 0 20px;}
+.buttons {display:flex;justify-content:center;gap:20px;}
+button{padding:12px 30px;font-size:20px;border:none;border-radius:15px;cursor:pointer;transition:0.3s ease;}
+.yes{background:#ff3366;color:white;}
+.no{background:#ffb3cc;color:white;}
+#finalText{margin-top:20px;font-size:22px;color:#d60073;display:none;animation:fadeIn 1.2s ease forwards;}
+@keyframes fadeIn{0%{opacity:0;}100%{opacity:1;}}
+
+/* падающие сердца */
+.heart {
+  position:absolute;
+  width:10px;
+  height:10px;
+  background:pink;
+  transform:rotate(-45deg);
+  animation:fall 4s linear infinite;
+  opacity:0.9;
+}
+.heart:before,.heart:after{
+  content:"";
+  position:absolute;
+  width:10px;
+  height:10px;
+  background:pink;
+  border-radius:50%;
+}
+.heart:before{top:-5px;left:0;}
+.heart:after{left:5px;top:0;}
+@keyframes fall{0%{transform:translateY(-15px) rotate(0);}100%{transform:translateY(120vh) rotate(360deg);}}
+
+/* котики */
+.cat {
+  position:absolute;
+  width:80px;
+  height:80px;
+  cursor:pointer;
+  z-index:10; 
+  transition: transform 0.2s ease;
+}
+</style>
+</head>
+<body>
+
+<audio id="bgmusic" autoplay loop>
+  <source src="https://cdn.pixabay.com/audio/2024/03/19/audio_c62b3fe72c.mp3" type="audio/mpeg">
+</audio>
+
+<div class="card">
+  <h1>Для Филюши</h1>
+  <h3>14.02.2026</h3>
+  <p>Ты — моё счастье, моя радость. Я люблю тебя всем сердцем 💖</p>
+  <p>Будешь ли ты моей валентинкой?</p>
+  <div class="buttons">
+    <button class="yes">Конечно ❤️</button>
+    <button class="no">Нет 💔</button>
+  </div>
+  <p id="finalText"></p>
+</div>
+
+<script>
+// кнопки
+const yesBtn=document.querySelector('.yes');
+const noBtn=document.querySelector('.no');
+const finalText=document.getElementById('finalText');
+let yesSize=20;
+let clickCount=0;
+const phrases=[
+  "Серьёзно? Не хочешь?",
+  "Может тебе стоит передумать?",
+  "Моя любовь к тебе очень сильна..",
+  "Пожалуйста, не отказывайся..",
+  "Ты правда не хочешь?",
+  "Тебе нужно обдумать серьёзнее",
+  "Скоро у тебя не останется вариантов..",
+  "Точно не передумал?",
+  "Даю тебе последний шанс передумать самостоятельно",
+  "Ты всё равно будешь моей валентинкой"
+];
+
+// падающие сердца
+function createHeart(){
+  const heart=document.createElement('div');
+  heart.classList.add('heart');
+  heart.style.left=Math.random()*window.innerWidth+'px';
+  heart.style.animationDuration=(3+Math.random()*3)+'s';
+  document.body.appendChild(heart);
+  setTimeout(()=>heart.remove(),5000);
+}
+setInterval(createHeart,300);
+
+// кнопка Нет
+noBtn.addEventListener('click',()=>{
+  clickCount++;
+  yesSize+=7;
+  yesBtn.style.fontSize=yesSize+'px';
+  yesBtn.style.padding=(12+yesSize/5)+'px '+(30+yesSize/5)+'px';
+  yesBtn.textContent=phrases[Math.min(clickCount-1,phrases.length-1)];
+  if(yesSize>=110){
+    noBtn.disabled=true;
+    noBtn.style.opacity=0.3;
+  }
+});
+
+// кнопка Да
+yesBtn.addEventListener('click',()=>{
+  finalText.style.display='block';
+  finalText.textContent="Я не сомневался в твоём выборе, мой Филюша 💖";
+});
+
+// котики
+const cats=[];
+const catImages=[
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Cat03.png/200px-Cat03.png",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Kittyply_edit1.png/200px-Kittyply_edit1.png",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Cat_sitting.png/200px-Cat_sitting.png"
+];
+
+for(let i=0;i<4;i++){
+  const cat=document.createElement('img');
+  cat.src=catImages[i%catImages.length];
+  cat.classList.add('cat');
+  cat.style.top=Math.random()*(window.innerHeight-100)+'px';
+  cat.style.left=Math.random()*(window.innerWidth-100)+'px';
+  document.body.appendChild(cat);
+  cats.push({el:cat,vx:(Math.random()>0.5?1.5:-1.5),vy:(Math.random()>0.5?1.5:-1.5)});
+
+  cat.addEventListener('click',()=>{
+    cat.style.transform="scale(1.2)";
+    setTimeout(()=>cat.style.transform="scale(1)",200);
+    new Audio('https://www.fesliyanstudios.com/play-mp3/4381').play();
+
+    const heart=document.createElement('div');
+    heart.classList.add('heart');
+    heart.style.left=(parseFloat(cat.style.left)+30)+'px';
+    heart.style.top=(parseFloat(cat.style.top)-10)+'px';
+    heart.style.width='15px';
+    heart.style.height='15px';
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),2000);
+  });
+}
+
+// движение котиков
+let mouseX=0,mouseY=0;
+document.addEventListener('mousemove',e=>{mouseX=e.clientX; mouseY=e.clientY;});
+
+function animateCats(){
+  cats.forEach(c=>{
+    let el=c.el;
+    let x=parseFloat(el.style.left);
+    let y=parseFloat(el.style.top);
+
+    let dx=mouseX-(x+40);
+    let dy=mouseY-(y+40);
+    let dist=Math.sqrt(dx*dx+dy*dy);
+    if(dist<200){
+      c.vx=dx/50;
+      c.vy=dy/50;
+    }
+
+    if(x<=0||x>=window.innerWidth-80)c.vx*=-1;
+    if(y<=0||y>=window.innerHeight-80)c.vy*=-1;
+
+    el.style.left=(x+c.vx)+'px';
+    el.style.top=(y+c.vy)+'px';
+  });
+  requestAnimationFrame(animateCats);
+}
+animateCats();
+</script>
+</body>
+</html>
